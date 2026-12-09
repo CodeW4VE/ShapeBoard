@@ -2,6 +2,7 @@ package xyz.w4ve.shapeboard;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -13,6 +14,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -70,10 +72,29 @@ public class ShapeBoard implements ModInitializer {
 		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) ->
 				count(world, pos, player, true));
 
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, srv) -> {
-			insideShape.remove(handler.player.getUUID());
-			announced.removeIf(k -> k.startsWith(handler.player.getUUID() + "/"));
-			sidebar.forget(handler.player.getUUID());
+		// Every join starts from a clean slate, whatever happened on the way out.
+		// If the cleanup on DISCONNECT is ever skipped, the player comes back
+		// (e.g. from another server behind the proxy) with stale state: ShapeBoard
+		// thinks the sidebar is already up and only sends score updates for an
+		// objective the new client never received, so they see the global one.
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, srv) -> {
+			forgetPlayer(handler.player.getUUID());
+		});
+
+		// Run before every other mod's DISCONNECT listener: Fabric stops the chain
+		// at the first listener that throws (Server Waypoint 4.1.0 does, silently),
+		// and everything registered after it never hears about the disconnect.
+		ResourceLocation early = ResourceLocation.fromNamespaceAndPath("shapeboard", "early");
+		ServerPlayConnectionEvents.DISCONNECT.addPhaseOrdering(early, Event.DEFAULT_PHASE);
+		ServerPlayConnectionEvents.DISCONNECT.register(early, (handler, srv) -> {
+			// Hop to the server thread: these maps are only safe there. Skip it if
+			// the player is already back on a new connection, whose state is live.
+			UUID id = handler.player.getUUID();
+			srv.execute(() -> {
+				ServerPlayer now = srv.getPlayerList().getPlayer(id);
+				if (now != null && now.connection != handler) return;
+				forgetPlayer(id);
+			});
 		});
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
@@ -110,6 +131,7 @@ public class ShapeBoard implements ModInitializer {
 	private void tick(MinecraftServer server) {
 		if (++tickCounter % 20 != 0) return;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (player.hasDisconnected()) continue;
 			Shape shape = store.shapeAt(player.level().dimension().location().toString(),
 					Mth.floor(player.getX()), Mth.floor(player.getZ()));
 			String prev = insideShape.get(player.getUUID());
@@ -172,6 +194,12 @@ public class ShapeBoard implements ModInitializer {
 		lastNotice.put(key, System.currentTimeMillis());
 		player.sendSystemMessage(prefix()
 				.append(Component.literal("You left " + shape.displayName + ".").withStyle(ChatFormatting.GRAY)));
+	}
+
+	private void forgetPlayer(UUID id) {
+		insideShape.remove(id);
+		announced.removeIf(k -> k.startsWith(id + "/"));
+		sidebar.forget(id);
 	}
 
 	private static String noticeKey(ServerPlayer player, Shape shape) {
