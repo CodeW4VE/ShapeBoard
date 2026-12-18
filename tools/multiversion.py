@@ -385,9 +385,6 @@ def build(version, api, errors_only=False):
         return None
 
     out = WORK / f"shapeboard-{mod_version()}+{version}.jar"
-    if version == "26.4":
-        out = ROOT / "build" / "libs" / out.name
-        out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(jars[0], out)
     print(f"  {version}: OK -> {out.name}")
     return out
