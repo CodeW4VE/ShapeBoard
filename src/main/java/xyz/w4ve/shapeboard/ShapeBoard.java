@@ -107,7 +107,7 @@ public class ShapeBoard implements ModInitializer {
 	public void count(Level world, BlockPos pos, Player player, boolean isBreak) {
 		if (server == null || world.isClientSide()) return;
 		Shape shape = store.shapeAt(world.dimension().location().toString(), pos.getX(), pos.getZ());
-		if (shape == null || pos.getY() >= shape.yLines) return;
+		if (shape == null || !shape.countsY(pos.getY())) return;
 		Objective obj = getOrCreateObjective(shape, isBreak);
 		server.getScoreboard().getOrCreatePlayerScore(ScoreHolder.forNameOnly(player.getScoreboardName()), obj).add(1);
 		// Push instantly to viewers. Both kinds are pushed because a viewer may

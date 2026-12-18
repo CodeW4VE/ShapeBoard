@@ -13,6 +13,8 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -64,6 +66,12 @@ public final class ShapeBoardCommand {
 										.executes(ShapeBoardCommand::rename))))
 				.then(Commands.literal("createbox").requires(s -> s.hasPermission(2))
 						.then(Commands.argument("id", StringArgumentType.word())
+								// Two 3D corners, like WorldEdit: x1 y1 z1 x2 y2 z2, with Tab
+								// filling in the block you look at and ~ ~ ~ for where you stand.
+								.then(Commands.argument("from", BlockPosArgument.blockPos())
+										.then(Commands.argument("to", BlockPosArgument.blockPos())
+												.executes(ShapeBoardCommand::createBox3d)))
+								// The old 2D form (x1 z1 x2 z2 ceilingY) keeps working.
 								.then(Commands.argument("x1", IntegerArgumentType.integer())
 										.then(Commands.argument("z1", IntegerArgumentType.integer())
 												.then(Commands.argument("x2", IntegerArgumentType.integer())
@@ -171,15 +179,31 @@ public final class ShapeBoardCommand {
 		return true;
 	}
 
-	/** Rectangular zone with no marker blocks: two corners + ceiling Y. */
+	/** Rectangular zone with no marker blocks: two corners + ceiling Y (2D form). */
 	private static int createBox(CommandContext<CommandSourceStack> ctx) {
+		int x1 = IntegerArgumentType.getInteger(ctx, "x1"), z1 = IntegerArgumentType.getInteger(ctx, "z1");
+		int x2 = IntegerArgumentType.getInteger(ctx, "x2"), z2 = IntegerArgumentType.getInteger(ctx, "z2");
+		return createBox(ctx, x1, z1, x2, z2, IntegerArgumentType.getInteger(ctx, "y"), null);
+	}
+
+	/**
+	 * A real box from two 3D corners, both included: only blocks between the
+	 * lower and the upper Y count (a sugar cane farm, a single room...).
+	 */
+	private static int createBox3d(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		BlockPos a = BlockPosArgument.getBlockPos(ctx, "from");
+		BlockPos b = BlockPosArgument.getBlockPos(ctx, "to");
+		int yMin = Math.min(a.getY(), b.getY()), yMax = Math.max(a.getY(), b.getY());
+		return createBox(ctx, a.getX(), a.getZ(), b.getX(), b.getZ(), yMax + 1, yMin);
+	}
+
+	/** @param y ceiling, exclusive; @param floor lowest Y counted, or null for no floor */
+	private static int createBox(CommandContext<CommandSourceStack> ctx, int x1, int z1, int x2, int z2,
+			int y, Integer floor) {
 		CommandSourceStack source = ctx.getSource();
 		ShapeBoard mod = ShapeBoard.INSTANCE;
 		String id = StringArgumentType.getString(ctx, "id").toLowerCase();
 		if (!validNewId(source, id)) return 0;
-		int x1 = IntegerArgumentType.getInteger(ctx, "x1"), z1 = IntegerArgumentType.getInteger(ctx, "z1");
-		int x2 = IntegerArgumentType.getInteger(ctx, "x2"), z2 = IntegerArgumentType.getInteger(ctx, "z2");
-		int y = IntegerArgumentType.getInteger(ctx, "y");
 		int xMin = Math.min(x1, x2), xMax = Math.max(x1, x2);
 		int zMin = Math.min(z1, z2), zMax = Math.max(z1, z2);
 		long area = (long) (xMax - xMin + 1) * (zMax - zMin + 1);
@@ -193,12 +217,19 @@ public final class ShapeBoardCommand {
 		}
 		Shape shape = new Shape(id, id, "box", y, source.getLevel().dimension().location().toString(),
 				xMin, xMax, zMin, zMax, cols);
+		if (floor != null) {
+			// The scan, progress and layer commands look at the same slice that counts.
+			shape.yFloor = floor;
+			shape.yMinScan = floor;
+			shape.yMaxScan = y - 1;
+		}
 		mod.store.add(shape);
 		mod.store.save(source.getServer());
 		mod.getOrCreateObjective(shape, true);
 		mod.getOrCreateObjective(shape, false);
+		final String counts = floor != null ? "counts y" + floor + ".." + (y - 1) : "counts below y" + y;
 		final String out = "Box shape '" + id + "' created: " + String.format("%,d", area)
-				+ " columns, x[" + xMin + ".." + xMax + "] z[" + zMin + ".." + zMax + "], counts below y" + y
+				+ " columns, x[" + xMin + ".." + xMax + "] z[" + zMin + ".." + zMax + "], " + counts
 				+ ". Objectives: " + shape.breakObjective() + " / " + shape.placeObjective()
 				+ ". Rename it with /shapeboard rename " + id + " <display name>";
 		source.sendSuccess(() -> ShapeBoard.prefix().append(Component.literal(out).withStyle(ChatFormatting.GREEN)), true);
@@ -802,7 +833,8 @@ public final class ShapeBoardCommand {
 		ctx.getSource().sendSuccess(() -> ShapeBoard.prefix()
 				.append(Component.literal(s.id + " \"" + s.displayName + "\": " + String.format("%,d", s.area())
 						+ " columns inside, bounds x[" + s.xMin + ".." + s.xMax + "] z[" + s.zMin + ".." + s.zMax
-						+ "], counts below y" + s.yLines + " in " + s.dimension + ", ranks by " + s.metric
+						+ "], counts " + (s.yFloor != null ? "y" + s.yFloor + ".." + (s.yLines - 1) : "below y" + s.yLines)
+						+ " in " + s.dimension + ", ranks by " + s.metric
 						+ ", sidebar title \"" + s.title(s.metric) + "\""
 						+ ". Objectives: " + s.breakObjective() + " / " + s.placeObjective())
 						.withStyle(ChatFormatting.WHITE)), false);

@@ -30,6 +30,13 @@ public final class Shape {
 	public String titleSuffix = null;
 	public static final String SUFFIX_AUTO = "auto";
 
+	/**
+	 * Lowest Y that counts, for boxes made from two 3D corners (createbox x1 y1 z1
+	 * x2 y2 z2). Null means no floor: everything below {@link #yLines} counts, as
+	 * always for drawn shapes and for the old 2D createbox.
+	 */
+	public Integer yFloor = null;
+
 	/** Y range the volume scan looks at; null means "world bottom .. yLines - 1". */
 	public Integer yMinScan = null;
 	public Integer yMaxScan = null;
@@ -68,6 +75,11 @@ public final class Shape {
 		this.zMin = zMin;
 		this.zMax = zMax;
 		this.cols = cols;
+	}
+
+	/** Whether a block at this Y is counted (below the lines and, for 3D boxes, above the floor). */
+	public boolean countsY(int y) {
+		return y < yLines && (yFloor == null || y >= yFloor);
 	}
 
 	public boolean contains(int x, int z) {

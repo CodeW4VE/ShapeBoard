@@ -41,8 +41,11 @@ Minecraft 26.x pide Java 25 y, para 26.3, Fabric Loader 0.19.5 o más nuevo.
    outline of 4,350 blocks. Objectives: bigculo_break / bigculo_place.
    ```
 
-   Para un rectángulo, sáltate el dibujo: `/shapeboard createbox spawnzone 30640 4768 31631 6079 150`
-   (dos esquinas y la Y techo).
+   Para una caja, sáltate el dibujo y da dos esquinas opuestas, como en WorldEdit:
+   `/shapeboard createbox canefarm 120 64 -40 151 67 -9` (x1 y1 z1 x2 y2 z2, Tab te rellena el bloque que miras y
+   `~ ~ ~` es donde estás parado). Solo cuenta lo que queda entre las dos Y, ambas incluidas.
+   La forma vieja, con dos esquinas y una Y techo, sigue andando y cuenta todo lo que hay debajo de esa Y:
+   `/shapeboard createbox spawnzone 30640 4768 31631 6079 150`.
 3. Ponle el nombre del sidebar: `/shapeboard rename bigculo Big Culo`
 4. Elige por qué ordena. Por defecto es por bloques picados, así que cámbialo para una obra:
 
@@ -64,7 +67,8 @@ sale en el último hueco. `/shapeboard hide` esconde el sidebar y `/shapeboard q
 | Comando | Quién | Qué hace |
 |---|---|---|
 | `/shapeboard create <id> <bloque> <y> [x z]` | OP | Escanea la línea marcadora y crea la shape. `x z` punto de partida opcional (obligatorio desde consola) |
-| `/shapeboard createbox <id> <x1> <z1> <x2> <z2> <y>` | OP | Zona rectangular sin dibujar nada: dos esquinas opuestas + la Y techo (solo cuenta lo de abajo) |
+| `/shapeboard createbox <id> <x1 y1 z1> <x2 y2 z2>` | OP | Caja sin dibujar nada, dos esquinas opuestas como en WorldEdit (Tab las completa): solo cuenta lo que hay entre las dos Y |
+| `/shapeboard createbox <id> <x1> <z1> <x2> <z2> <y>` | OP | Forma vieja: dos esquinas + la Y techo, cuenta todo lo de abajo |
 | `/shapeboard rename <id> <nombre...>` | OP | Cambia el nombre que se muestra en el sidebar |
 | `/shapeboard metric <id> <break\|place\|both>` | OP | Por qué rankea el leaderboard: bloques rotos (default), colocados, o la suma. Perfecto para zonas de construcción/decoración |
 | `/shapeboard total <id> <on\|off>` | OP | Muestra una línea **Total** arriba del sidebar con el conteo combinado de todos (activada por defecto) |
@@ -211,7 +215,7 @@ snapshot guardado.
 
 **¿Y si mi contorno tiene un agujero?** El escaneo falla e imprime las coordenadas de los extremos abiertos de la línea. Párchalos (o deja hasta 6 bloques, que se puentean solos) y vuelve a correr create.
 
-**¿Puedo trackear una zona de construcción o decoración que no tiene contorno?** Sí, de dos maneras. Si con un rectángulo te vale, `/shapeboard createbox <id> <x1> <z1> <x2> <z2> <y>` no necesita ni un bloque. Para una forma custom, la línea marcadora solo hace falta durante el escaneo: dibuja un contorno temporal con cualquier bloque barato a una Y por encima de la obra, corre create, y borra los bloques; la shape sigue funcionando para siempre (la máscara queda guardada en `world/shapeboard/`). En ambos casos, pon `/shapeboard metric <id> place` para que el leaderboard rankee por bloques colocados en vez de picados (o `both` para la suma).
+**¿Puedo trackear una zona de construcción o decoración que no tiene contorno?** Sí, de dos maneras. Si con una caja te vale, `/shapeboard createbox <id> <x1 y1 z1> <x2 y2 z2>` no necesita ni un bloque (una granja de caña: las esquinas desde abajo de la caña hasta arriba). Para una forma custom, la línea marcadora solo hace falta durante el escaneo: dibuja un contorno temporal con cualquier bloque barato a una Y por encima de la obra, corre create, y borra los bloques; la shape sigue funcionando para siempre (la máscara queda guardada en `world/shapeboard/`). En ambos casos, pon `/shapeboard metric <id> place` para que el leaderboard rankee por bloques colocados en vez de picados (o `both` para la suma).
 
 **¿Puedo trackear una zona donde ya se picó antes?** Los objetivos arrancan en cero al crear la shape. Si tienes números previos en otro objetivo, cópialos con `/scoreboard players operation`.
 

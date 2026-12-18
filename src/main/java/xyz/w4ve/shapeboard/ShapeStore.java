@@ -180,6 +180,7 @@ public final class ShapeStore {
 		o.addProperty("showTotal", s.showTotal);
 		if (s.titlePrefix != null) o.addProperty("titlePrefix", s.titlePrefix);
 		if (s.titleSuffix != null) o.addProperty("titleSuffix", s.titleSuffix);
+		if (s.yFloor != null) o.addProperty("yFloor", s.yFloor);
 		if (s.yMinScan != null) o.addProperty("scanYMin", s.yMinScan);
 		if (s.yMaxScan != null) o.addProperty("scanYMax", s.yMaxScan);
 		if (s.baselineSolids > 0) o.addProperty("baselineSolids", s.baselineSolids);
@@ -237,6 +238,7 @@ public final class ShapeStore {
 		if (o.has("showTotal")) s.showTotal = o.get("showTotal").getAsBoolean();
 		if (o.has("titlePrefix")) s.titlePrefix = o.get("titlePrefix").getAsString();
 		if (o.has("titleSuffix")) s.titleSuffix = o.get("titleSuffix").getAsString();
+		if (o.has("yFloor")) s.yFloor = o.get("yFloor").getAsInt();
 		if (o.has("scanYMin")) s.yMinScan = o.get("scanYMin").getAsInt();
 		if (o.has("scanYMax")) s.yMaxScan = o.get("scanYMax").getAsInt();
 		if (o.has("baselineSolids")) s.baselineSolids = o.get("baselineSolids").getAsLong();

@@ -39,8 +39,11 @@ Minecraft 26.x needs Java 25 and, for 26.3, Fabric Loader 0.19.5 or newer.
    outline of 4,350 blocks. Objectives: bigculo_break / bigculo_place.
    ```
 
-   For a plain rectangle, skip the drawing: `/shapeboard createbox spawnzone 30640 4768 31631 6079 150`
-   (two corners and the ceiling Y).
+   For a plain box, skip the drawing and give two opposite corners, like WorldEdit:
+   `/shapeboard createbox canefarm 120 64 -40 151 67 -9` (x1 y1 z1 x2 y2 z2, Tab fills in the block you look at,
+   `~ ~ ~` is where you stand). Only blocks between the two Y count, both included.
+   The older form with two corners and a ceiling Y still works and counts everything below that Y:
+   `/shapeboard createbox spawnzone 30640 4768 31631 6079 150`.
 3. Name it for the sidebar: `/shapeboard rename bigculo Big Culo`
 4. Choose what it ranks by. The default is blocks broken, so set it for builds:
 
@@ -65,7 +68,8 @@ messages.
 | Command | Who | What |
 |---|---|---|
 | `/shapeboard create <id> <block> <y> [x z]` | OP | Scan the marker line and create a shape. `x z` optional start point (required from console) |
-| `/shapeboard createbox <id> <x1> <z1> <x2> <z2> <y>` | OP | Rectangular zone with no drawing at all: two opposite corners + the ceiling Y (only blocks below it count) |
+| `/shapeboard createbox <id> <x1 y1 z1> <x2 y2 z2>` | OP | Box with no drawing at all, two opposite corners like WorldEdit (Tab completes them): only blocks between the two Y count |
+| `/shapeboard createbox <id> <x1> <z1> <x2> <z2> <y>` | OP | Older form: two corners + the ceiling Y, everything below it counts |
 | `/shapeboard rename <id> <name...>` | OP | Set the display name shown on the sidebar |
 | `/shapeboard metric <id> <break\|place\|both>` | OP | What the leaderboard ranks by: blocks broken (default), placed, or the sum. Perfect for build/decoration zones |
 | `/shapeboard total <id> <on\|off>` | OP | Show a **Total** line at the top of the sidebar with everyone's combined count (on by default) |
@@ -207,7 +211,7 @@ and `/shapeboard progress` answers instantly from the stored snapshot.
 
 **What if my outline has a hole in it?** The scan fails and prints the coordinates of the open line ends. Patch them (or leave up to 6 blocks, which bridge automatically) and rerun create.
 
-**Can I track a build or decoration area that has no outline?** Yes, two ways. If a rectangle is enough, `/shapeboard createbox <id> <x1> <z1> <x2> <z2> <y>` needs no blocks at all. For a custom shape, the marker line is only needed during the scan: draw a temporary outline with any cheap block at a Y above the build, run create, then remove the blocks; the shape keeps working forever (the mask is stored in `world/shapeboard/`). Either way, set `/shapeboard metric <id> place` so the leaderboard ranks by blocks placed instead of dug (or `both` for the sum).
+**Can I track a build or decoration area that has no outline?** Yes, two ways. If a box is enough, `/shapeboard createbox <id> <x1 y1 z1> <x2 y2 z2>` needs no blocks at all (a sugar cane farm: corners from the bottom of the cane to its top). For a custom shape, the marker line is only needed during the scan: draw a temporary outline with any cheap block at a Y above the build, run create, then remove the blocks; the shape keeps working forever (the mask is stored in `world/shapeboard/`). Either way, set `/shapeboard metric <id> place` so the leaderboard ranks by blocks placed instead of dug (or `both` for the sum).
 
 **Can I track an area that already had digging?** Objectives start at zero when the shape is created. If you have previous numbers in another objective, copy them in with `/scoreboard players operation`.
 
