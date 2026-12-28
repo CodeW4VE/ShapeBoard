@@ -954,7 +954,7 @@ public final class ShapeBoardCommand {
 		return 1;
 	}
 
-	/** Mutes the enter/leave chat lines without touching the sidebar. */
+	/** Mutes the enter/leave notices without touching the sidebar. */
 	private static int quiet(CommandContext<CommandSourceStack> ctx, Boolean value) {
 		CommandSourceStack source = ctx.getSource();
 		ServerPlayer player;

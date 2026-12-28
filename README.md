@@ -58,7 +58,7 @@ Minecraft 26.x needs Java 25 and, for 26.3, Fabric Loader 0.19.5 or newer.
    ```
 
 Everything broken or placed inside the shape and below the marker Y now counts into the vanilla
-objectives `quarry_break` and `quarry_place`. Players walking in get a short message (once
+objectives `quarry_break` and `quarry_place`. Players walking in get a short message above the hotbar (once
 every 15 minutes per zone) and a live top 15 sidebar; if they are not in the top 15, their own
 line shows in the last slot. `/shapeboard hide` hides the sidebar, `/shapeboard quiet` mutes the
 messages.

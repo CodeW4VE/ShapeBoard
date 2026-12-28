@@ -153,10 +153,14 @@ SINCE_1_21_11 = SINCE_1_21_5 + [
      ".requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))"),
 ]
 
-# 26.1 is the unobfuscated one. For a server side mod the whole of it is the toolchain, which is
-# handled in unobfuscate_build and in the manifest, so this row exists to be the place the next
-# rename goes rather than because it carries one today.
-SINCE_26_1 = SINCE_1_21_11 + []
+# 26.1 is the unobfuscated one. For a server side mod nearly all of it is the toolchain, which is
+# handled in unobfuscate_build and in the manifest. The one rename is the text above the hotbar,
+# which got its own method instead of a boolean on displayClientMessage.
+SINCE_26_1 = SINCE_1_21_11 + [
+    ("player.displayClientMessage(", "player.sendOverlayMessage("),
+    (".withStyle(ChatFormatting.WHITE)), true);", ".withStyle(ChatFormatting.WHITE)));"),
+    (".withStyle(ChatFormatting.GRAY), true);", ".withStyle(ChatFormatting.GRAY));"),
+]
 
 RULES = {
     "1.21.5": SINCE_1_21_5,

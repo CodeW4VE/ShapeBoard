@@ -56,7 +56,7 @@ Minecraft 26.x pide Java 25 y, para 26.3, Fabric Loader 0.19.5 o más nuevo.
    ```
 
 Desde ahí, todo lo que se pica o coloca dentro de la forma y por debajo de la Y marcadora cuenta en
-los objetivos vanilla `quarry_break` y `quarry_place`. Quien entra recibe un mensaje corto (una
+los objetivos vanilla `quarry_break` y `quarry_place`. Quien entra recibe un mensaje corto encima de la hotbar (una
 vez cada 15 minutos por zona) y un sidebar top 15 en vivo; si no está en el top 15, su propia línea
 sale en el último hueco. `/shapeboard hide` esconde el sidebar y `/shapeboard quiet` calla los mensajes.
 

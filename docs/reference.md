@@ -18,7 +18,7 @@ The full reference. For what the mod does and how to install it, see the [README
 | `/shapeboard top [id]` | all | Top 10 + totals in chat |
 | `/shapeboard hide` / `show` | all | Per-player sidebar toggle, remembered across sessions |
 | `/shapeboard view <break\|place\|both\|reset>` | all | What **your** sidebar ranks by, whatever the zone is set to. `reset` follows the zone again |
-| `/shapeboard quiet [on\|off]` | all | Mute the entered/left chat lines. The sidebar keeps working. No argument toggles it |
+| `/shapeboard quiet [on\|off]` | all | Mute the entered/left messages. The sidebar keeps working. No argument toggles it |
 | `/shapeboard suffix <id> <word\|auto\|off>` | OP | Word after the display name on the sidebar title. `auto` turns into Dig / Build / Both, following what is being ranked |
 | `/shapeboard prefix <id> <word\|off>` | OP | Word before the display name |
 | `/shapeboard contains <id> <x> <z>` | OP | Debug: is this column inside the shape? |

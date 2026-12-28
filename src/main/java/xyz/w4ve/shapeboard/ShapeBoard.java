@@ -151,7 +151,7 @@ public class ShapeBoard implements ModInitializer {
 		boolean hidden = store.isHidden(player.getUUID());
 		if (!hidden) sidebar.show(player, shape);
 
-		// The sidebar always follows the player; the chat lines do not. Crossing
+		// The sidebar always follows the player; the notices do not. Crossing
 		// the border of a big zone happens a lot, so they are muted per player
 		// and rate limited per shape.
 		String key = noticeKey(player, shape);
@@ -162,12 +162,13 @@ public class ShapeBoard implements ModInitializer {
 		lastNotice.put(key, now);
 		announced.add(key);
 
-		player.sendSystemMessage(prefix()
-				.append(Component.literal("You entered ").withStyle(ChatFormatting.WHITE))
+		// Above the hotbar, where it fades on its own instead of piling up in the chat.
+		player.displayClientMessage(Component.literal("You entered ").withStyle(ChatFormatting.WHITE)
 				.append(Component.literal(shape.displayName).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
-				.append(Component.literal(". Blocks you mine or place here count toward the leaderboard.")
-						.withStyle(ChatFormatting.WHITE)));
-		// The tips are only worth showing once, not on every single crossing.
+				.append(Component.literal(". Blocks here count toward the leaderboard.")
+						.withStyle(ChatFormatting.WHITE)), true);
+		// The tips are only worth showing once, not on every single crossing. They stay in the
+		// chat because their commands are clickable.
 		if (!firstTime) return;
 		if (hidden) {
 			player.sendSystemMessage(prefix()
@@ -192,8 +193,8 @@ public class ShapeBoard implements ModInitializer {
 		// Only say goodbye if the matching hello was actually said.
 		if (!announced.remove(key)) return;
 		lastNotice.put(key, System.currentTimeMillis());
-		player.sendSystemMessage(prefix()
-				.append(Component.literal("You left " + shape.displayName + ".").withStyle(ChatFormatting.GRAY)));
+		player.displayClientMessage(Component.literal("You left " + shape.displayName + ".")
+				.withStyle(ChatFormatting.GRAY), true);
 	}
 
 	private void forgetPlayer(UUID id) {
