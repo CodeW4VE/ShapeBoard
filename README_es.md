@@ -19,11 +19,11 @@ Video completo con sonido: [shapeboard-demo.mp4](https://github.com/CodeW4VE/Sha
 
 ## Instalación
 
-1. Un server Fabric con [Fabric API](https://modrinth.com/mod/fabric-api), Minecraft 1.21 a 26.3.
+1. Un server Fabric con [Fabric API](https://modrinth.com/mod/fabric-api), Minecraft 1.21 a 26.4.1.
 2. Pon el jar de tu versión de Minecraft en `mods/` (ver [Qué jar](docs/reference_es.md#qué-jar)). Deja uno solo.
 3. Reinicia. No hay archivo de configuración.
 
-Minecraft 26.x pide Java 25 y, para 26.3, Fabric Loader 0.19.5 o más nuevo.
+Minecraft 26.x pide Java 25 y, para 26.3, Fabric Loader 0.19.5 o más nuevo (0.20.1 para 26.4 y 26.4.1).
 
 ## Uso
 

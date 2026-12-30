@@ -1,7 +1,7 @@
 # ShapeBoard
 
 [![Release](https://img.shields.io/github/v/release/CodeW4VE/ShapeBoard?label=release)](https://github.com/CodeW4VE/ShapeBoard/releases)
-![Minecraft](https://img.shields.io/badge/minecraft-1.21%20to%2026.3-62B47A)
+![Minecraft](https://img.shields.io/badge/minecraft-1.21%20to%2026.4.1-62B47A)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 *Read this in [Español](README_es.md).*
@@ -21,11 +21,11 @@ Full quality video with sound: [shapeboard-demo.mp4](https://github.com/CodeW4VE
 
 ## Installation
 
-1. A Fabric server with [Fabric API](https://modrinth.com/mod/fabric-api), Minecraft 1.21 to 26.3.
+1. A Fabric server with [Fabric API](https://modrinth.com/mod/fabric-api), Minecraft 1.21 to 26.4.1.
 2. Put the jar for your Minecraft version in `mods/` (see [Which jar](docs/reference.md#which-jar)). Keep only one.
 3. Restart. There is no config file.
 
-Minecraft 26.x needs Java 25 and, for 26.3, Fabric Loader 0.19.5 or newer.
+Minecraft 26.x needs Java 25 and, for 26.3, Fabric Loader 0.19.5 or newer (0.20.1 for 26.4 and 26.4.1).
 
 ## Usage
 
