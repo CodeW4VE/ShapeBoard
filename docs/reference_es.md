@@ -181,10 +181,12 @@ Cada versión tiene su propio jar, compilado contra esa versión. El nombre siem
 | 26.1, 26.1.1, 26.1.2 | `shapeboard-x.y.z+26.1.2.jar` | 25 |
 | 26.2 | `shapeboard-x.y.z+26.2.jar` | 25 |
 | 26.3 | `shapeboard-x.y.z+26.3.jar` | 25 |
+| 26.4, 26.4.1 | `shapeboard-x.y.z+26.4.1.jar` | 25 |
 
 Minecraft 26.1 en adelante pide Java 25: es requisito del juego, no del mod. El jar de una versión se niega a cargar en otra en vez de funcionar a medias.
 
 Minecraft 26.3 requiere Fabric Loader 0.19.5 o posterior y Fabric API para 26.3.
+26.4 y 26.4.1 requieren Fabric Loader 0.20.1 o posterior.
 
 ## Actualizar un mundo existente
 
